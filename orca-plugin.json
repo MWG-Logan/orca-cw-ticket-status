@@ -2,8 +2,8 @@
   "manifestVersion": 2,
   "id": "cw-ticket-status",
   "name": "ConnectWise Ticket Status",
-  "version": "0.1.0",
-  "description": "Shows the focused workspace's ConnectWise ticket in the status bar: status, your time on it, and agent work since your last time entry. Click to open it in ConnectWise.",
+  "version": "0.2.0",
+  "description": "Shows the focused workspace's ConnectWise ticket in the status bar: status, your time on it, and agent work since your last time entry. Click to open it in ConnectWise; Log time hands the ticket to your timesheet agent.",
   "engines": {
     "orca": ">=1.4.248"
   },
@@ -28,6 +28,10 @@
       {
         "id": "cwTicket.refresh",
         "title": "ConnectWise: Refresh ticket status"
+      },
+      {
+        "id": "cwTicket.logTime",
+        "title": "ConnectWise: Log time on this workspace's ticket"
       }
     ],
     "statusBarItems": [
@@ -90,6 +94,22 @@
         "default": 120,
         "minimum": 30,
         "maximum": 3600
+      },
+      {
+        "key": "logTimeAgent",
+        "title": "Agent for Log time",
+        "description": "The agent Log time starts in the focused workspace.",
+        "type": "string",
+        "default": "claude",
+        "maxLength": 40
+      },
+      {
+        "key": "logTimePrompt",
+        "title": "Log time prompt",
+        "description": "What Log time sends the agent. {ticket} becomes the ticket number. The default runs a /timesheet skill in ticket mode; point it at your own skill or command if you have a different one.",
+        "type": "string",
+        "default": "/timesheet ticket {ticket}",
+        "maxLength": 500
       }
     ]
   },
@@ -99,6 +119,9 @@
     },
     {
       "kind": "agent:read"
+    },
+    {
+      "kind": "agent:launch"
     },
     {
       "kind": "storage:own"

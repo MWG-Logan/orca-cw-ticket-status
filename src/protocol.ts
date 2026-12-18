@@ -37,6 +37,8 @@ declare module 'orca' {
     'setup.disconnect': { output: { ok: true } }
     /** Pins the focused workspace to a ticket, or clears the pin with null. */
     'ticket.setOverride': { input: { ticketId: number | null }; output: { ok: true } }
+    /** Starts the Log time agent in the focused workspace for its ticket. */
+    'ticket.logTime': { output: { ok: boolean; message: string } }
   }
 
   interface PluginPanelEvents {

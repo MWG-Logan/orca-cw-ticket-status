@@ -77,6 +77,19 @@ async function disconnect(): Promise<void> {
   set(editing, true)
 }
 
+async function logTime(): Promise<void> {
+  set(busy, true)
+  set(message, null)
+  try {
+    const answer = await plugin.request('ticket.logTime', undefined, { timeoutMs: 30000 })
+    set(message, { tone: answer.ok ? 'success' : 'danger', text: answer.message })
+  } catch (error) {
+    set(message, { tone: 'danger', text: (error as Error).message })
+  } finally {
+    set(busy, false)
+  }
+}
+
 async function pinTicket(): Promise<void> {
   const id = parseTicketInput(read(ticketDraft))
   if (id === null) {
@@ -212,6 +225,11 @@ function WorkspaceTicket({ current }: { current: SetupState }) {
           </Row>
         </Field>
         <Row gap="xs">
+          {ws.ticketId !== null ? (
+            <Button tone="accent" icon="agent" disabled={read(busy)} onPress={logTime}>
+              Log time
+            </Button>
+          ) : null}
           {ws.url ? (
             <Button icon="open-external" onPress={() => shell.openExternal(ws.url as string)}>
               Open in ConnectWise

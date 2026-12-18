@@ -59,7 +59,8 @@ function host(
         displayName: 'Printer queue',
         terminals: []
       },
-      'secrets.protection': { status: 'os-keyring' }
+      'secrets.protection': { status: 'os-keyring' },
+      'agent.launch': { terminalId: 't1' }
     }
   })
 }
@@ -236,5 +237,37 @@ test('hides the item when the workspace has no ticket', async () => {
   const worker = await mountWorker(main, { host: h })
   await worker.emit('workspace.changed', { context: { workspaceId: 'w2', branch: 'main', displayName: 'scratch', terminals: [] } })
   assert.equal(lastStatus(h).visible, false)
+  await worker.deactivate()
+})
+
+test('Log time starts the agent in the workspace with the ticket filled in', async () => {
+  fakeConnectWise()
+  const h = host()
+  const worker = await mountWorker(main, { host: h })
+  const answer = await worker.request('ticket.logTime')
+  assert.equal(answer.ok, true)
+  assert.deepEqual(h.callsOf('agent.launch'), [{ workspaceId: 'w1', agent: 'claude', prompt: '/timesheet ticket 7654321' }])
+
+  await worker.deactivate()
+})
+
+test("Log time uses someone else's agent and prompt from settings", async () => {
+  fakeConnectWise()
+  const h = host({ settings: { logTimeAgent: 'codex', logTimePrompt: 'Log my time on ConnectWise ticket {ticket} using $timesheet' } })
+  const worker = await mountWorker(main, { host: h })
+  assert.match(String(await worker.command('cwTicket.logTime')), /Started codex/)
+  assert.deepEqual(h.callsOf('agent.launch'), [
+    { workspaceId: 'w1', agent: 'codex', prompt: 'Log my time on ConnectWise ticket 7654321 using $timesheet' }
+  ])
+  await worker.deactivate()
+})
+
+test('Log time does nothing in a workspace with no ticket', async () => {
+  fakeConnectWise()
+  const h = host({ context: { workspaceId: 'w2', branch: 'main', displayName: 'scratch', terminals: [] } })
+  const worker = await mountWorker(main, { host: h })
+  const answer = await worker.request('ticket.logTime')
+  assert.equal(answer.ok, false)
+  assert.equal(h.callsOf('agent.launch').length, 0)
   await worker.deactivate()
 })
