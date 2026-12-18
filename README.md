@@ -48,6 +48,22 @@ When a new release is out, its row under **Settings → Plugins** says *update a
 orca plugin update mwg-logan.cw-ticket-status
 ```
 
+## Log time
+
+**Log time** in the panel (or **ConnectWise: Log time on this workspace's ticket** from the
+command palette) starts an agent in a new terminal of the focused workspace and sends it:
+
+```
+/timesheet ticket 7654321
+```
+
+The agent does the work: it finds what you did on the ticket since your last time entry, drafts
+the entries and posts them once you approve. The plugin itself never writes to ConnectWise, so
+how time gets logged stays in your agent's skill. That default prompt expects a `/timesheet`
+skill with a ticket mode. If you use something else, change **Log time prompt** (`{ticket}`
+becomes the ticket number) and **Agent for Log time** under Settings → Plugins → ConnectWise
+Ticket Status.
+
 ## Setup (each person)
 
 1. In ConnectWise, open **My Account → API Keys** and add a key. Your security role has to allow
@@ -89,11 +105,11 @@ orca plugin dev watch .     # load your working copy into Orca with hot reload
 
 | File | Holds |
 | --- | --- |
-| `src/worker.ts` | Status bar item, events, commands, panel requests |
+| `src/worker.ts` | Status bar item, events, commands (including Log time), panel requests |
 | `src/cw.ts` | Read-only ConnectWise REST client |
 | `src/agentTime.ts` | Agent working intervals and their union |
 | `src/ticket.ts` | Workspace → ticket mapping |
-| `src/panel.tsx` | Setup and per-workspace ticket pin |
+| `src/panel.tsx` | Setup, per-workspace ticket pin and the Log time button |
 | `src/opener.ts` | Opens the ticket link from the worker (Orca's `shell.openExternal` is panel-only) |
 
 ## License

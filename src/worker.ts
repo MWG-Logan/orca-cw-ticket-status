@@ -324,7 +324,33 @@ export default function activate(orca: OrcaWorkerApi): void {
     })
   }
 
+  /**
+   * Log time: start an agent in the focused workspace with the configured prompt for its ticket.
+   * The agent does the work (by default the /timesheet skill in ticket mode), so the plugin never
+   * writes time itself and the skill stays the one place time entries are made.
+   */
+  async function logTime(): Promise<{ ok: boolean; message: string }> {
+    const ctx = await currentContext()
+    const { ticketId } = await workspaceTicket(ctx)
+    if (!ctx?.workspaceId || ticketId === null) {
+      return { ok: false, message: 'This workspace is not tied to a ConnectWise ticket.' }
+    }
+    const settings = (await orca.settings.get()) as Record<string, unknown>
+    const text = (key: string, fallback: string): string =>
+      typeof settings[key] === 'string' && (settings[key] as string).trim() ? (settings[key] as string).trim() : fallback
+    const agent = text('logTimeAgent', 'claude')
+    const prompt = text('logTimePrompt', '/timesheet ticket {ticket}').replaceAll('{ticket}', String(ticketId))
+    try {
+      await orca.host.call('agent.launch', { workspaceId: ctx.workspaceId, agent, prompt })
+    } catch (error) {
+      return { ok: false, message: `Could not start ${agent}: ${(error as Error).message}` }
+    }
+    return { ok: true, message: `Started ${agent} in a new terminal of this workspace to log time on #${ticketId}.` }
+  }
+
   // --- Commands -------------------------------------------------------------------------------
+
+  orca.commands.register('cwTicket.logTime', async () => (await logTime()).message)
 
   orca.commands.register('cwTicket.open', async () => {
     const config = await readConfig()
@@ -352,6 +378,8 @@ export default function activate(orca: OrcaWorkerApi): void {
   // --- Panel requests -------------------------------------------------------------------------
 
   orca.panels.handle('setup.get', () => setupState())
+
+  orca.panels.handle('ticket.logTime', () => logTime())
 
   orca.panels.handle('setup.save', async (input) => {
     const companyId = input.companyId.trim()
