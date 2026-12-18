@@ -1,0 +1,117 @@
+{
+  "manifestVersion": 2,
+  "id": "cw-ticket-status",
+  "name": "ConnectWise Ticket Status",
+  "version": "0.1.0",
+  "description": "Shows the focused workspace's ConnectWise ticket in the status bar: status, your time on it, and agent work since your last time entry. Click to open it in ConnectWise.",
+  "engines": {
+    "orca": ">=1.4.248"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "contributes": {
+    "panels": [
+      {
+        "id": "cw-ticket-status",
+        "title": "ConnectWise",
+        "icon": "file-text",
+        "entry": "src/panel.tsx",
+        "ui": "components"
+      }
+    ],
+    "commands": [
+      {
+        "id": "cwTicket.open",
+        "title": "ConnectWise: Open this workspace's ticket"
+      },
+      {
+        "id": "cwTicket.refresh",
+        "title": "ConnectWise: Refresh ticket status"
+      }
+    ],
+    "statusBarItems": [
+      {
+        "id": "ticket",
+        "icon": "file-text",
+        "text": "ConnectWise",
+        "tooltip": "ConnectWise Ticket Status",
+        "command": "cwTicket.open"
+      }
+    ],
+    "events": [
+      {
+        "on": "workspace.changed"
+      },
+      {
+        "on": "agent.status.changed"
+      }
+    ],
+    "settings": [
+      {
+        "key": "companyId",
+        "title": "Company ID",
+        "description": "The company ID you type on the ConnectWise login page. Set it in the ConnectWise panel.",
+        "type": "string",
+        "maxLength": 100
+      },
+      {
+        "key": "memberIdentifier",
+        "title": "Member identifier",
+        "description": "Your ConnectWise member ID (the username you log in with). Time is counted for this member.",
+        "type": "string",
+        "maxLength": 30
+      },
+      {
+        "key": "apiBaseUrl",
+        "title": "API base URL",
+        "description": "ConnectWise REST API root. Change the region for EU, AU or on-premises sites.",
+        "type": "string",
+        "default": "https://api-na.myconnectwise.net/v4_6_release/apis/3.0"
+      },
+      {
+        "key": "webUrl",
+        "title": "Web URL",
+        "description": "Where ConnectWise opens in the browser, used for ticket links.",
+        "type": "string",
+        "default": "https://na.myconnectwise.net"
+      },
+      {
+        "key": "clientId",
+        "title": "Client ID",
+        "description": "Your organization's ConnectWise developer client ID (one per organization, from developer.connectwise.com). Not a secret, but it identifies your organization's integration. Set it in the ConnectWise panel.",
+        "type": "string"
+      },
+      {
+        "key": "refreshSeconds",
+        "title": "Refresh interval (seconds)",
+        "description": "How often the status bar re-reads ConnectWise.",
+        "type": "integer",
+        "default": 120,
+        "minimum": 30,
+        "maximum": 3600
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "workspace:read"
+    },
+    {
+      "kind": "agent:read"
+    },
+    {
+      "kind": "storage:own"
+    },
+    {
+      "kind": "secrets:own"
+    },
+    {
+      "kind": "settings:own"
+    },
+    {
+      "kind": "notifications:show"
+    }
+  ],
+  "license": "MIT"
+}
